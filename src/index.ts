@@ -33,28 +33,11 @@ function shellQuote(value: string): string {
 }
 
 async function searchLifeData(query: string): Promise<string> {
-  const fileList = await runShell('ssh dev-dispatch "ls ~/.local/share/life/memories"');
-  const files = fileList
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .filter((line) => line.endsWith(".md"));
+  const output = await runShell(
+    `ssh dev-dispatch "rg -n -i --no-heading ${shellQuote(query)} ~/.local/share/life/ || true"`
+  );
 
-  const needle = query.toLowerCase();
-  const matches: string[] = [];
-
-  for (const file of files) {
-    const remotePath = `~/.local/share/life/memories/${file}`;
-    const content = await runShell(`ssh dev-dispatch "cat ${remotePath}"`);
-    const lines = content.split("\n");
-    for (let i = 0; i < lines.length; i += 1) {
-      if (lines[i].toLowerCase().includes(needle)) {
-        matches.push(`${remotePath}:${i + 1}:${lines[i]}`);
-      }
-    }
-  }
-
-  return matches.join("\n").trim() || "No matches found.";
+  return output.trim() || "No matches found.";
 }
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({

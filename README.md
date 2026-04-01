@@ -28,7 +28,7 @@ Add to `openclaw.json`:
     "axel": {
       "command": "node",
       "args": ["dist/index.js"],
-      "cwd": "/path/to/axel-workspace"
+      "cwd": "/path/to/axel-mcp"
     }
   }
 }
